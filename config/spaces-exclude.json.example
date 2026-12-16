@@ -1,0 +1,10 @@
+{
+  "_comment": "Copy to /opt/devicecount/shared/config/spaces-exclude.json on the server (never commit the real file). Read by modules/spacesShadow.js every 15 minutes; edits apply without a restart. fixedDevices: shared accounts and MAC addresses of devices that never leave the building (service iPads, displays). Leave out lending devices: patrons use them. staff: university usernames, without the domain. Usernames are matched case-insensitively and never stored or logged.",
+  "fixedDevices": {
+    "usernames": ["example-shared-account"],
+    "macs": ["00:11:22:33:44:55"]
+  },
+  "staff": {
+    "usernames": ["example1", "example2"]
+  }
+}

@@ -355,7 +355,7 @@ npm run pm2:monit
 
 ### Modify Building Configuration
 
-**Floor Boundaries** (X/Y coordinates on the CMX map) are in `modules/app_core.js`:
+**Floor Boundaries** (X/Y coordinates on the CMX map) are in `modules/floorBounds.js`:
 
 ```javascript
 const KING_FLOOR_BOUNDS = {

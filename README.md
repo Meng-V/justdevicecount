@@ -36,7 +36,7 @@ All routes are prefixed with `/crowdindex/`.
 1. `DeviceDataService` fires at `:00`, `:15`, `:30`, `:45` each hour (Eastern Time)
 2. Fetches device lists from the CMX API for each floor
 3. Deduplicates device IDs within coordinate bounds for each floor
-   (`KING_FLOOR_BOUNDS` / `REC_FLOOR_BOUNDS` in `modules/app_core.js`)
+   (`KING_FLOOR_BOUNDS` / `REC_FLOOR_BOUNDS` in `modules/floorBounds.js`)
 4. Leaves out devices CMX keeps listing after people have left: a device CMX marks
    `INACTIVE` stops counting after 30 minutes (`modules/staleClientFilter.js`)
 5. Saves patron counts + per-floor arrays to PostgreSQL via Prisma

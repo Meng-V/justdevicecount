@@ -92,6 +92,12 @@ deviceDataService.start();
 //        through the 24 h row count; the Rec, whose window ended at 05:00, is
 //        fully checked here.
 //
+//   5. Every 15 min (:02/:17/:32/:47) — modules/spacesShadow.js
+//        Temporary.  Reads Cisco Spaces next to CMX until the January 2027
+//        cutover and writes counts to STORED_DATA_DIR/spaces_shadow/ for
+//        scripts/spaces_compare.js.  Only when SPACES_API_KEY is set.  Runs
+//        in-process; every error is caught and logged inside the module.
+//
 // Each script is forked into its own process so a failure can never take the
 // Express server down.
 // ---------------------------------------------------------------------------
@@ -172,6 +178,12 @@ cron.schedule(
   },
   { timezone: APP_TZ }
 );
+
+const spacesShadow = require("./modules/spacesShadow");
+if (spacesShadow.enabled()) {
+  spacesShadow.logKeyExpiry();
+  cron.schedule("2,17,32,47 * * * *", () => { spacesShadow.run(); }, { timezone: APP_TZ });
+}
 
 // ---------------------------------------------------------------------------
 // Graceful shutdown

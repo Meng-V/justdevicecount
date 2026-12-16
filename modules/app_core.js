@@ -49,13 +49,8 @@ function processFloorData(body, userMap, bounds, stale) {
 // All state is local to this invocation; no module-level mutable globals.
 // ---------------------------------------------------------------------------
 
-// Floor boundary boxes (coordinate units from the CMX map)
-const KING_FLOOR_BOUNDS = {
-  ground: { minX: 10,  maxX: 314, minY: 36, maxY: 190 },
-  first:  { minX: 16,  maxX: 314, minY: 29, maxY: 190 },
-  second: { minX: 10,  maxX: 314, minY: 36, maxY: 190 },
-  third:  { minX: 10,  maxX: 314, minY: 36, maxY: 190 },
-};
+// Floor boundary boxes (coordinate units from the CMX map): modules/floorBounds.js
+const { KING_FLOOR_BOUNDS, REC_FLOOR_BOUNDS } = require("./floorBounds");
 
 async function king_start() {
   // Local state per invocation — no shared mutation, no race condition.
@@ -163,10 +158,7 @@ async function saveToDatabase({ uniqUserGround, uniqUserFirst, uniqUserSecond, u
 // Recreation Center — data collection
 // ---------------------------------------------------------------------------
 
-const REC_FLOOR_BOUNDS = {
-  ground: { minX: 10,  maxX: 300, minY: 20,  maxY: 214 },
-  first:  { minX: 190, maxX: 425, minY: 25,  maxY: 270 },
-};
+// REC_FLOOR_BOUNDS comes from modules/floorBounds.js (required above).
 
 // Returns true when CMX answered for this floor (see processFloorData above).
 // `stale` (optional) drops clients CMX keeps listing after they have left.

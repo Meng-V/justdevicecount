@@ -382,6 +382,7 @@ error message (`[<script>] FATAL: …`) goes to `crowdindex.error.log`.
 | Daily 03:15 | `refresh_summaries.js` | Same, then rebuilds `analysis/big_summary.json` via `big_summary.py` |
 | Daily 07:00 | `data_health_check.js` | E-mails `ALERT_EMAIL` if something is wrong; see [Alert e-mails](#alert-e-mails-and-what-to-do) |
 | 1st of the month, 00:00 | `refresh_summaries.js`, then `export_and_purge.js` | See below |
+| Every 15 min at `:02/:17/:32/:47` | `modules/spacesShadow.js` (in-process) | Temporary, only when `SPACES_API_KEY` is set: see [Cisco Spaces parallel run](#cisco-spaces-parallel-run-dec-2026--jan-2027) |
 
 Nothing here needs a person. The dashboard picks up new months by itself, as long as
 `DASHBOARD_END_MONTH` is unset.
@@ -600,6 +601,59 @@ ghosts, and stay as recorded.
 
 **Status**: applied on 31 Oct 2026: 14,789 summary records rewritten (3 in Feb 2026
 differed from the export and were left alone), `big_summary.json` rebuilt.
+
+---
+
+## Cisco Spaces parallel run (Dec 2026 – Jan 2027)
+
+CMX stops working when IT upgrades the wireless controllers in January 2027; the
+collector will then read Cisco Spaces (Detect and Locate) instead. Until the switch,
+`modules/spacesShadow.js` reads Spaces two minutes after every CMX cycle and appends
+one line per cycle to `STORED_DATA_DIR/spaces_shadow/YYYY-MM.jsonl`: the CMX counts
+just written, and the Spaces devices per floor counted by which checks they pass.
+Counts only — no MAC addresses, usernames or IPs. It never touches the database or
+what the public pages and dashboard show.
+
+**Switch it on**
+
+1. Put the key in the shared `.env` with an editor (not `echo`, which leaves it in
+   the shell history): `sudo vi /opt/devicecount/shared/.env`, add
+   `SPACES_API_KEY=<key>`.
+2. Optional, can be added or edited any time (re-read every cycle, no restart):
+   `sudo vi /opt/devicecount/shared/config/spaces-exclude.json`, in the format of
+   `config/spaces-exclude.json.example`: shared accounts and MACs of devices that
+   never leave the building, and staff usernames. Give it the same owner and mode
+   as `default.json`, then check the app can read it:
+   ```bash
+   cd /opt/devicecount/shared/config
+   sudo chown --reference=default.json spaces-exclude.json
+   sudo chmod --reference=default.json spaces-exclude.json
+   sudo -u devicecount cat spaces-exclude.json > /dev/null && echo readable
+   ```
+3. `sudo bash /opt/devicecount/deploy.sh`
+
+**Check it**
+
+```bash
+sudo grep "Spaces shadow" /var/log/crowdindex/crowdindex.log | tail -3
+```
+
+At startup: `enabled; API key expires YYYY-MM-DD`. Then every 15 minutes:
+`King raw 52, CMX-like 43 (CMX 39) | Rec raw 40, CMX-like 25 (CMX 13)`. `FAILED: … HTTP 401`
+means the key is wrong or expired.
+
+**Compare**
+
+```bash
+cd /opt/devicecount/current
+STORED_DATA_DIR=/home/qum/stored_data node scripts/spaces_compare.js --from 2026-12-17
+```
+
+For each candidate filter it shows the Spaces mean against CMX, the average gap, how
+closely the two move together, and what Spaces still counts overnight while CMX is
+silent.
+
+**Switch it off**: remove the `SPACES_API_KEY` line and `sudo systemctl restart crowdindex`.
 
 ---
 

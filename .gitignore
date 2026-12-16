@@ -161,6 +161,8 @@ config/local.json
 config/*.local.json
 # default.json contains real CMX credentials — never commit
 config/default.json
+# Staff usernames and device MACs for the Spaces parallel run — never commit
+config/spaces-exclude.json
 
 # Certificate Signing Requests (may contain sensitive info)
 security/req.cnf
@@ -198,3 +200,4 @@ certs/
 /stored_data/summaries/
 /stored_data/rec_summaries/
 /stored_data/analysis/
+/stored_data/spaces_shadow/
